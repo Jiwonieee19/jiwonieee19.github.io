@@ -80,7 +80,7 @@ class AssetPreloader {
             progressBar.style.width = `${progress}%`;
         }
         if (progressText) {
-            progressText.textContent = `LOADING ${progress}%`;
+            progressText.textContent = `${progress}%`;
         }
 
         // Expose percentage globally
