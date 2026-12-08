@@ -159,6 +159,94 @@ function initMenu() {
 
     document.querySelector('[data-action="play"]')?.addEventListener('click', showNoGamesModal);
 
+    // ---- github redirect modal ----
+    const githubModal = document.querySelector('#github-modal');
+    const githubLink = document.querySelector('#github-link');
+    const githubYes = document.querySelector('#github-yes');
+    const githubNo = document.querySelector('#github-no');
+    const githubUrl = githubLink?.href || 'https://github.com/Jiwonieee19';
+
+    function showGithubModal() {
+        githubModal?.classList.add('active');
+    }
+
+    function hideGithubModal() {
+        githubModal?.classList.remove('active');
+    }
+
+    githubLink?.addEventListener('click', (e) => {
+        e.preventDefault();
+        showGithubModal();
+    });
+
+    githubYes?.addEventListener('click', () => {
+        window.open(githubUrl, '_blank');
+        hideGithubModal();
+    });
+
+    githubNo?.addEventListener('click', hideGithubModal);
+
+    if (githubModal) {
+        githubModal.addEventListener('click', (e) => {
+            if (e.target === githubModal) hideGithubModal();
+        });
+    }
+
+    // ---- external project link modal ----
+    const projectModal = document.querySelector('#project-modal');
+    const projectModalText = document.querySelector('#project-modal-text');
+    const projectYes = document.querySelector('#project-yes');
+    const projectNo = document.querySelector('#project-no');
+    let pendingProjectUrl = '';
+
+    function showProjectModal(url) {
+        if (!url || !projectModal) return;
+        pendingProjectUrl = url;
+
+        if (projectModalText) {
+            let host = '';
+            try {
+                host = new URL(url).hostname.replace(/^www\./, '');
+            } catch {
+                host = '';
+            }
+            projectModalText.textContent = host
+                ? `You will be redirected to ${host}, continue?`
+                : 'You will be redirected to an external link, continue?';
+        }
+
+        projectModal.classList.add('active');
+    }
+
+    function hideProjectModal() {
+        projectModal?.classList.remove('active');
+        pendingProjectUrl = '';
+    }
+
+    // Every project card in projects.html and ml.html links out, so delegate
+    // from the document instead of wiring each card individually.
+    document.addEventListener('click', (e) => {
+        const card = e.target.closest?.('a.project-card');
+        if (!card) return;
+        const href = card.getAttribute('href');
+        if (!href) return;
+        e.preventDefault();
+        showProjectModal(card.href);
+    });
+
+    projectYes?.addEventListener('click', () => {
+        if (pendingProjectUrl) window.open(pendingProjectUrl, '_blank');
+        hideProjectModal();
+    });
+
+    projectNo?.addEventListener('click', hideProjectModal);
+
+    if (projectModal) {
+        projectModal.addEventListener('click', (e) => {
+            if (e.target === projectModal) hideProjectModal();
+        });
+    }
+
     document.querySelector('[data-action="projects"]')?.addEventListener('click', () => {
         if (mlOverlay) mlOverlay.classList.remove('visible');
         hideMenuElements();
@@ -207,6 +295,18 @@ function initMenu() {
             return;
         }
 
+        // GitHub modal: Escape cancels, other keys are ignored while open.
+        if (githubModal?.classList.contains('active')) {
+            if (key === 'Escape') hideGithubModal();
+            return;
+        }
+
+        // Project link modal: same behaviour.
+        if (projectModal?.classList.contains('active')) {
+            if (key === 'Escape') hideProjectModal();
+            return;
+        }
+
         if (key === 'Escape') {
             if (quitModal?.classList.contains('active')) { hideQuitModal(); return; }
             if (noGamesModal?.classList.contains('active')) { hideNoGamesModal(); return; }
@@ -223,7 +323,7 @@ function initMenu() {
         if (upper === 'Q' && quitModal?.classList.contains('active')) return;
 
         const map = {
-            'G': () => window.open('https://github.com/Jiwonieee19', '_blank'),
+            'G': showGithubModal,
             'Q': showQuitModal,
             'W': () => {
                 if (backBtn?.classList.contains('visible')) return;
