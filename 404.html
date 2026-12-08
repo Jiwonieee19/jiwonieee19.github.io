@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 — Page Not Found</title>
+    <link rel="icon" type="image/png" href="logos/dino-head-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Poppins:wght@500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #1a1a1a;
+            color: #fff;
+            font-family: 'Righteous', sans-serif;
+            user-select: none;
+            cursor: pointer;
+        }
+
+        .not-found {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0 20px;
+            border-top: 4px solid #333;
+            border-bottom: 4px solid #333;
+        }
+
+        .not-found h1 {
+            font-size: 48px;
+            font-weight: 400;
+            letter-spacing: 6px;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .not-found-sub {
+            font-family: 'Poppins', sans-serif;
+            font-size: 16px;
+            color: #888;
+            letter-spacing: 3px;
+            margin-bottom: 48px;
+        }
+
+        .not-found-hint {
+            font-family: 'Poppins', sans-serif;
+            font-size: 13px;
+            color: #555;
+            letter-spacing: 2px;
+            animation: hint-blink 1.4s step-end infinite;
+        }
+
+        @keyframes hint-blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0.25; }
+        }
+
+        @media (max-width: 768px) {
+            .not-found h1 {
+                font-size: 30px;
+                letter-spacing: 3px;
+            }
+
+            .not-found-sub {
+                font-size: 14px;
+                letter-spacing: 2px;
+                margin-bottom: 36px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .not-found h1 {
+                font-size: 24px;
+                letter-spacing: 2px;
+            }
+
+            .not-found-sub {
+                font-size: 12px;
+                letter-spacing: 2px;
+                margin-bottom: 28px;
+            }
+
+            .not-found-hint {
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="not-found">
+        <h1>404</h1>
+        <p class="not-found-sub">PAGE NOT FOUND</p>
+        <p class="not-found-hint">CLICK ANYWHERE TO CLOSE THE SITE</p>
+    </div>
+
+    <script>
+        // Try to close the tab; if the browser blocks it, leave the page instead.
+        function closeSite() {
+            window.close();
+
+            setTimeout(() => {
+                // Referred from another site: go back there.
+                const ref = document.referrer;
+                if (ref) {
+                    try {
+                        if (new URL(ref, location.href).origin !== location.origin) {
+                            location.replace(ref);
+                            return;
+                        }
+                    } catch {
+                        // Malformed referrer, fall through.
+                    }
+                }
+
+                if (history.length > 1) {
+                    history.back();
+                    return;
+                }
+
+                // Direct visit with nothing to go back to. Re-opening via
+                // "_self" makes the tab script-opened, which close() requires.
+                window.open('', '_self');
+                window.close();
+            }, 100);
+        }
+
+        // Any click or key on the 404 page closes it.
+        document.addEventListener('click', closeSite);
+
+        document.addEventListener('keydown', (e) => {
+            e.preventDefault();
+            closeSite();
+        });
+    </script>
+</body>
+</html>
